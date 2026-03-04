@@ -1,0 +1,352 @@
+--// MEOW GUI
+local UIS = game:GetService("UserInputService")
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+
+if CoreGui:FindFirstChild("NexusGUI") then CoreGui.NexusGUI:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "NexusGUI"
+gui.ResetOnSpawn = false
+gui.Parent = CoreGui
+
+local FULL_SIZE = UDim2.new(0, 340, 0, 230)
+local MINI_SIZE = UDim2.new(0, 340, 0, 32)
+local minimized = false
+
+-- Main
+local main = Instance.new("Frame")
+main.Size = FULL_SIZE
+main.Position = UDim2.new(0.5, -170, 0.5, -115)
+main.BackgroundColor3 = Color3.fromRGB(13, 14, 24)
+main.BorderSizePixel = 0
+main.Active = true
+main.ClipsDescendants = true
+main.Parent = gui
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 10)
+local stroke = Instance.new("UIStroke", main)
+stroke.Color = Color3.fromRGB(0, 200, 120)
+stroke.Thickness = 1.2
+
+-- Title Bar
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, 0, 0, 32)
+titleBar.Position = UDim2.new(0, 0, 0, 0)
+titleBar.BackgroundColor3 = Color3.fromRGB(0, 155, 85)
+titleBar.BorderSizePixel = 0
+titleBar.ZIndex = 5
+titleBar.Parent = main
+Instance.new("UICorner", titleBar).CornerRadius = UDim.new(0, 10)
+
+local fix = Instance.new("Frame")
+fix.Size = UDim2.new(1, 0, 0.5, 0)
+fix.Position = UDim2.new(0, 0, 0.5, 0)
+fix.BackgroundColor3 = Color3.fromRGB(0, 155, 85)
+fix.BorderSizePixel = 0
+fix.ZIndex = 5
+fix.Parent = titleBar
+
+local titleLbl = Instance.new("TextLabel")
+titleLbl.Size = UDim2.new(1, -60, 1, 0)
+titleLbl.Position = UDim2.new(0, 12, 0, 0)
+titleLbl.BackgroundTransparency = 1
+titleLbl.Text = " Meow GUI"
+titleLbl.TextColor3 = Color3.new(1,1,1)
+titleLbl.Font = Enum.Font.GothamBold
+titleLbl.TextSize = 13
+titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+titleLbl.ZIndex = 5
+titleLbl.Parent = titleBar
+
+-- Minimize button
+local minBtn = Instance.new("TextButton")
+minBtn.Size = UDim2.new(0, 24, 0, 22)
+minBtn.Position = UDim2.new(1, -30, 0, 5)
+minBtn.BackgroundColor3 = Color3.fromRGB(230, 180, 0)
+minBtn.Text = "â€”"
+minBtn.TextColor3 = Color3.new(1,1,1)
+minBtn.Font = Enum.Font.GothamBold
+minBtn.TextSize = 12
+minBtn.BorderSizePixel = 0
+minBtn.ZIndex = 6
+minBtn.Parent = titleBar
+Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 5)
+
+-- Body
+local body = Instance.new("Frame")
+body.Size = UDim2.new(1, 0, 1, -32)
+body.Position = UDim2.new(0, 0, 0, 32)
+body.BackgroundTransparency = 1
+body.BorderSizePixel = 0
+body.Parent = main
+
+-- Minimize toggle
+minBtn.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    if minimized then
+        minBtn.Text = "+"
+        TweenService:Create(main, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Size = MINI_SIZE}):Play()
+        task.delay(0.1, function() body.Visible = false end)
+    else
+        body.Visible = true
+        minBtn.Text = "❌"
+        TweenService:Create(main, TweenInfo.new(0.25, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {Size = FULL_SIZE}):Play()
+    end
+end)
+
+-- LEFT TAB COLUMN
+local tabCol = Instance.new("Frame")
+tabCol.Size = UDim2.new(0, 90, 1, -10)
+tabCol.Position = UDim2.new(0, 6, 0, 5)
+tabCol.BackgroundColor3 = Color3.fromRGB(10, 11, 20)
+tabCol.BorderSizePixel = 0
+tabCol.Parent = body
+Instance.new("UICorner", tabCol).CornerRadius = UDim.new(0, 8)
+
+local tabList = Instance.new("UIListLayout")
+tabList.FillDirection = Enum.FillDirection.Vertical
+tabList.Padding = UDim.new(0, 5)
+tabList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+tabList.VerticalAlignment = Enum.VerticalAlignment.Top
+tabList.Parent = tabCol
+
+local tabPad = Instance.new("UIPadding")
+tabPad.PaddingTop = UDim.new(0, 7)
+tabPad.PaddingLeft = UDim.new(0, 6)
+tabPad.PaddingRight = UDim.new(0, 6)
+tabPad.Parent = tabCol
+
+-- RIGHT CONTENT
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1, -108, 1, -10)
+content.Position = UDim2.new(0, 103, 0, 5)
+content.BackgroundColor3 = Color3.fromRGB(18, 20, 34)
+content.BorderSizePixel = 0
+content.Parent = body
+Instance.new("UICorner", content).CornerRadius = UDim.new(0, 8)
+
+-- ============================================================
+-- TABS
+-- ============================================================
+local tabs = {
+    {
+        id    = "freeze",
+        icon  = "🥶",
+        label = "FREEZE\nTRADE",
+        color = Color3.fromRGB(50, 110, 220),
+        script = function()
+            -- Freeze Trade Mode (from provided source)
+            local UIS2 = game:GetService("UserInputService")
+            local CoreGui2 = game:GetService("CoreGui")
+
+            if CoreGui2:FindFirstChild("ToggleUI_v2") then
+                CoreGui2.ToggleUI_v2:Destroy()
+            end
+
+            local fg = Instance.new("ScreenGui", CoreGui2)
+            fg.Name = "ToggleUI_v2"
+
+            local fm = Instance.new("Frame", fg)
+            fm.Size = UDim2.new(0,210,0,180)
+            fm.Position = UDim2.new(0.5,-105,0.5,-90)
+            fm.BackgroundColor3 = Color3.fromRGB(18,20,35)
+            fm.BorderSizePixel = 0
+            fm.Active = true
+            Instance.new("UICorner", fm).CornerRadius = UDim.new(0,12)
+
+            local ftitle = Instance.new("TextLabel", fm)
+            ftitle.Size = UDim2.new(1,0,0,30)
+            ftitle.BackgroundTransparency = 1
+            ftitle.Text = "Meow Toggle Panel"
+            ftitle.TextColor3 = Color3.fromRGB(0,200,255)
+            ftitle.Font = Enum.Font.GothamBold
+            ftitle.TextSize = 14
+
+            local function makeToggle2(text,color2,y,onEnable,onDisable)
+                local enabled=false
+                local b=Instance.new("TextButton",fm)
+                b.Size=UDim2.new(1,-16,0,34)
+                b.Position=UDim2.new(0,8,0,y)
+                b.BackgroundColor3=color2
+                b.Text=text.." : OFF"
+                b.TextColor3=Color3.new(1,1,1)
+                b.Font=Enum.Font.GothamBold
+                b.TextSize=12
+                Instance.new("UICorner",b).CornerRadius=UDim.new(0,10)
+                b.MouseButton1Click:Connect(function()
+                    enabled=not enabled
+                    if enabled then
+                        b.Text=text.." : ON"
+                        b.BackgroundColor3=Color3.fromRGB(60,200,120)
+                        if onEnable then onEnable() end
+                    else
+                        b.Text=text.." : OFF"
+                        b.BackgroundColor3=color2
+                        if onDisable then onDisable() end
+                    end
+                end)
+            end
+
+            makeToggle2("AUTO TRADE",Color3.fromRGB(40,140,255),38,
+                function() print("Auto Trade ENABLED") end,
+                function() print("Auto Trade DISABLED") end
+            )
+            makeToggle2("FREEZE TRADE MODE",Color3.fromRGB(220,70,90),80,
+                function() print("Freeze ENABLED") end,
+                function() print("Freeze DISABLED") end
+            )
+            makeToggle2("FORCE GIVE ALL BRAINROT",Color3.fromRGB(130,60,255),122,
+                function() print("Give All Brainrot ENABLED") end,
+                function() print("Give All Brainrot DISABLED") end
+            )
+
+            -- Drag
+            local dragging2,dragStart2,startPos2
+            ftitle.InputBegan:Connect(function(input)
+                if input.UserInputType==Enum.UserInputType.MouseButton1
+                or input.UserInputType==Enum.UserInputType.Touch then
+                    dragging2=true
+                    dragStart2=input.Position
+                    startPos2=fm.Position
+                    input.Changed:Connect(function()
+                        if input.UserInputState==Enum.UserInputState.End then dragging2=false end
+                    end)
+                end
+            end)
+            UIS2.InputChanged:Connect(function(input)
+                if dragging2 and (input.UserInputType==Enum.UserInputType.MouseMovement
+                or input.UserInputType==Enum.UserInputType.Touch) then
+                    local delta=input.Position-dragStart2
+                    fm.Position=UDim2.new(
+                        startPos2.X.Scale, startPos2.X.Offset+delta.X,
+                        startPos2.Y.Scale, startPos2.Y.Offset+delta.Y
+                    )
+                end
+            end)
+        end
+    },
+    {
+        id    = "lagger",
+        icon  = "💣",
+        label = "LAGGER\nBOMB",
+        color = Color3.fromRGB(210, 55, 55),
+        script = function()
+            -- paste Lagger Bomb loadstring here
+            print("[NEXUS] Lagger Bomb ran")
+        end
+    },
+    {
+        id    = "lucky",
+        icon  = "🍀",
+        label = "X99\nLUCKY",
+        color = Color3.fromRGB(195, 135, 0),
+        script = function()
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/SCRlPT-HUB/StealABrainrot/refs/heads/main/lucky", true))()
+        end
+    },
+    {
+        id    = "bat",
+        icon  = "🏏",
+        label = "BAT\nENH.",
+        color = Color3.fromRGB(110, 45, 190),
+        script = function()
+            loadstring(game:HttpGet("https://pastebin.com/raw/DLFbrtpq"))()
+        end
+    },
+}
+
+local panels  = {}
+local tabBtns = {}
+
+for _, t in ipairs(tabs) do
+    local panel = Instance.new("Frame")
+    panel.Size = UDim2.new(1, 0, 1, 0)
+    panel.BackgroundTransparency = 1
+    panel.Visible = false
+    panel.Parent = content
+    panels[t.id] = panel
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -24, 0, 44)
+    btn.Position = UDim2.new(0, 12, 0.5, -22)
+    btn.BackgroundColor3 = t.color
+    btn.Text = "RUN SCRIPT"
+    btn.TextColor3 = Color3.new(1,1,1)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 14
+    btn.BorderSizePixel = 0
+    btn.Parent = panel
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 9)
+
+    btn.MouseButton1Click:Connect(function()
+        btn.Text = "  RUNNING..."
+        TweenService:Create(btn, TweenInfo.new(0.1), {BackgroundColor3 = Color3.fromRGB(0,200,120)}):Play()
+        task.spawn(function() t.script() end)
+        task.delay(1.5, function()
+            if btn and btn.Parent then
+                btn.Text = "RUN SCRIPT"
+                TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = t.color}):Play()
+            end
+        end)
+    end)
+
+    local tabBtn = Instance.new("TextButton")
+    tabBtn.Size = UDim2.new(1, 0, 0, 38)
+    tabBtn.BackgroundColor3 = Color3.fromRGB(22, 24, 40)
+    tabBtn.Text = t.icon .. "\n" .. t.label
+    tabBtn.TextColor3 = Color3.fromRGB(130,130,160)
+    tabBtn.Font = Enum.Font.GothamBold
+    tabBtn.TextSize = 9
+    tabBtn.BorderSizePixel = 0
+    tabBtn.Parent = tabCol
+    Instance.new("UICorner", tabBtn).CornerRadius = UDim.new(0, 7)
+    tabBtns[t.id] = { btn = tabBtn, color = t.color }
+end
+
+local function setTab(id)
+    for k, v in pairs(panels)  do v.Visible = (k == id) end
+    for k, v in pairs(tabBtns) do
+        if k == id then
+            TweenService:Create(v.btn, TweenInfo.new(0.15), {BackgroundColor3 = v.color}):Play()
+            v.btn.TextColor3 = Color3.new(1,1,1)
+        else
+            TweenService:Create(v.btn, TweenInfo.new(0.15), {BackgroundColor3 = Color3.fromRGB(22,24,40)}):Play()
+            v.btn.TextColor3 = Color3.fromRGB(130,130,160)
+        end
+    end
+end
+
+for _, t in ipairs(tabs) do
+    local tid = t.id
+    tabBtns[tid].btn.MouseButton1Click:Connect(function() setTab(tid) end)
+end
+
+setTab("freeze")
+
+-- ============================================================
+-- DRAG
+-- ============================================================
+local dragging, dragStart, startPos
+titleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = main.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+UIS.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement
+    or input.UserInputType == Enum.UserInputType.Touch) then
+        local d = input.Position - dragStart
+        main.Position = UDim2.new(
+            startPos.X.Scale, startPos.X.Offset + d.X,
+            startPos.Y.Scale, startPos.Y.Offset + d.Y
+        )
+    end
+end)
+
+print("[NEXUS GUI] Loaded!")
